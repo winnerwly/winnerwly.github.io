@@ -3,10 +3,13 @@
   const themeToggle = document.getElementById('theme-toggle');
   const menuToggle = document.getElementById('menu-toggle');
   const navigation = document.getElementById('site-navigation');
+  const menu = document.getElementById('site-menu');
   const compactNavigation = window.matchMedia('(max-width: 780px)');
 
   function updateThemeLabel() {
-    themeToggle.textContent = root.dataset.theme === 'light' ? '深色模式' : '浅色模式';
+    const label = root.dataset.theme === 'light' ? '切换到深色模式' : '切换到浅色模式';
+    themeToggle.setAttribute('aria-label', label);
+    themeToggle.title = label;
   }
 
   updateThemeLabel();
@@ -22,30 +25,45 @@
     }
   });
 
-  function closeMenu() {
-    navigation.hidden = compactNavigation.matches;
-    menuToggle.hidden = !compactNavigation.matches;
-    menuToggle.setAttribute('aria-expanded', 'false');
+  if (typeof menu.showModal === 'function') {
+    const controls = menuToggle.parentElement;
+    const closeButton = menu.querySelector('.site-menu-close');
+
+    function syncNavigation() {
+      if (compactNavigation.matches) {
+        menu.append(navigation);
+        menuToggle.hidden = false;
+      } else {
+        menu.close();
+        controls.before(navigation);
+        menuToggle.hidden = true;
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    syncNavigation();
+    compactNavigation.addEventListener('change', syncNavigation);
+    menuToggle.addEventListener('click', function () {
+      menu.showModal();
+      menuToggle.setAttribute('aria-expanded', 'true');
+    });
+    closeButton.addEventListener('click', function () {
+      menu.close();
+    });
+    menu.addEventListener('click', function (event) {
+      if (event.target !== menu) return;
+      const bounds = menu.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) {
+        menu.close();
+      }
+    });
+    menu.addEventListener('close', function () {
+      if (menu.open) return;
+      menuToggle.setAttribute('aria-expanded', 'false');
+      if (!menuToggle.hidden) menuToggle.focus();
+    });
   }
-
-  closeMenu();
-  compactNavigation.addEventListener('change', closeMenu);
-  menuToggle.addEventListener('click', function () {
-    if (!navigation.hidden) {
-      closeMenu();
-      return;
-    }
-    navigation.hidden = false;
-    menuToggle.setAttribute('aria-expanded', 'true');
-    navigation.querySelector('a').focus();
-  });
-
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
-      closeMenu();
-      menuToggle.focus();
-    }
-  });
 
   const contents = document.getElementById('article-toc');
   if (!contents) return;

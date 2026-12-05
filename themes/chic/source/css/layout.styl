@@ -56,6 +56,22 @@
 .site-navigation + .site-controls
   margin-left 0
 
+.site-controls .theme-toggle
+  padding 8px
+
+  svg
+    display block
+
+  .theme-icon-moon
+    display none
+
+:root[data-theme='light'] .theme-toggle
+  .theme-icon-moon
+    display block
+
+  .theme-icon-sun
+    display none
+
 .site-main
   flex 1
   width 100%
@@ -166,3 +182,96 @@
 
   .site-main:not(.profile-main)
     padding-top 34px
+
+  html:has(.site-menu[open])
+    overflow hidden
+
+  .site-menu
+    position fixed
+    inset 0 0 0 auto
+    width 320px
+    max-width calc(100% - 48px)
+    height 100%
+    max-height none
+    margin 0
+    padding 20px var(--gutter)
+    border 0
+    border-left 1px solid var(--line)
+    background var(--canvas)
+    color var(--text)
+    overscroll-behavior contain
+
+    &::backdrop
+      background rgba(0, 0, 0, .48)
+
+    &[open]
+      animation site-menu-enter 180ms ease-out
+
+    .site-navigation
+      grid-template-columns 1fr
+      gap 4px
+      margin 12px 0 0
+      padding 0
+      border 0
+      font-size 15px
+
+      a
+        position relative
+        display flex
+        align-items center
+        min-height 48px
+        padding 8px 14px
+        border-radius 6px
+        color var(--text)
+
+        &:hover
+          background var(--surface)
+
+      a[aria-current]
+        background var(--surface)
+        font-weight 600
+        text-decoration none
+
+        &::before
+          position absolute
+          inset 14px auto 14px 0
+          width 2px
+          border-radius 2px
+          background var(--accent)
+          content ''
+
+  .site-menu-heading
+    display flex
+    align-items center
+    justify-content space-between
+    gap 12px
+    padding 0 0 12px 14px
+    border-bottom 1px solid var(--line)
+    font-weight 600
+
+  .site-menu-close
+    display grid
+    flex-shrink 0
+    place-items center
+    min-width 44px
+    min-height 44px
+    padding 0
+    border 0
+    border-radius 6px
+    background transparent
+    color var(--text)
+
+    &:hover
+      background var(--surface)
+
+  .site-menu :focus-visible
+    outline-color var(--text)
+    outline-offset -2px
+
+@keyframes site-menu-enter
+  from
+    transform translateX(100%)
+
+@media (prefers-reduced-motion: reduce)
+  .site-menu[open]
+    animation none
