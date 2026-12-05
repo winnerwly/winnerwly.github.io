@@ -1,6 +1,7 @@
 :root
   color-scheme dark
   --canvas: #292a2d
+  --header-glass: rgba(41, 42, 45, .66)
   --surface: #333438
   --text: #e4e4e6
   --muted: #acaeb5
@@ -15,10 +16,13 @@
   --display: var(--sans)
   --mono: 'SFMono-Regular', Consolas, monospace
   --gutter: clamp(20px, 4vw, 44px)
+  --radius-lg: 12px
+  --header-height: 64px
 
 :root[data-theme='light']
   color-scheme light
   --canvas: #fff
+  --header-glass: rgba(255, 255, 255, .66)
   --surface: #f5f5f6
   --text: #25262a
   --muted: #60636b
@@ -33,7 +37,7 @@
   box-sizing border-box
 
 html
-  scroll-padding-top 24px
+  scroll-padding-top calc(var(--header-height) + 24px)
 
 body
   margin 0

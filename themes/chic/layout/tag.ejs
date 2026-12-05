@@ -6,13 +6,76 @@
     posts: page.posts
   }) %>
 <% } else { %>
+  <%
+    const tags = site.tags.sort('name').toArray();
+    const maxPosts = Math.max(2, ...tags.map(tag => tag.posts.length));
+    const tagIndexes = new Map(tags.map((tag, index) => [tag.name, index]));
+  %>
   <header class="page-heading">
-    <h1>标签索引</h1>
-    <p><%= site.tags.length %> 个标签 · <%= site.posts.length %> 篇文章</p>
+    <h1>标签云</h1>
+    <p><%= tags.length %> 个标签 · <%= site.posts.length %> 篇文章</p>
   </header>
-  <ul class="tag-index">
-    <% site.tags.sort('name').forEach(function (tag) { %>
-      <li><a href="<%= url_for(tag.path) %>"><%= tag.name %><span><%= tag.posts.length %></span></a></li>
-    <% }); %>
-  </ul>
+  <section class="tag-cloud" aria-label="浏览标签">
+    <div class="tag-filter" hidden>
+      <label for="tag-search">查找标签</label>
+      <div class="tag-filter-controls">
+        <input id="tag-search" type="search" placeholder="输入标签名称" aria-controls="tag-index">
+        <button class="tag-filter-clear" type="button" disabled>清空</button>
+        <button class="tag-random" type="button" aria-controls="tag-explorer">随机探索</button>
+      </div>
+      <p class="tag-filter-status" role="status"></p>
+    </div>
+    <section class="tag-explorer" id="tag-explorer" aria-label="探索标签" hidden>
+      <div class="tag-explorer-tools">
+        <ol class="tag-explorer-trail" aria-label="探索路径"></ol>
+        <button class="tag-explorer-back" type="button" hidden>上一个主题</button>
+      </div>
+      <div class="tag-explorer-content"></div>
+    </section>
+    <ul class="tag-index" id="tag-index">
+      <% tags.forEach(function (tag, index) {
+        const count = tag.posts.length;
+        const weight = Math.round(4 * Math.log(Math.max(1, count)) / Math.log(maxPosts));
+        const relatedCounts = new Map();
+        tag.posts.forEach(function (post) {
+          post.tags.forEach(function (other) {
+            if (other.name !== tag.name && tagIndexes.has(other.name)) {
+              relatedCounts.set(other.name, (relatedCounts.get(other.name) || 0) + 1);
+            }
+          });
+        });
+        const related = [...relatedCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 4);
+        const recent = tag.posts.sort('date', -1).limit(3);
+      %>
+        <li data-tag-name="<%= tag.name %>" data-weight="<%= weight %>">
+          <a href="<%= url_for(tag.path) %>">
+            <span class="tag-name"><%= tag.name %></span>
+            <span class="tag-count" aria-label="<%= count %> 篇文章"><%= count %></span>
+          </a>
+          <template>
+            <div class="tag-explorer-heading">
+              <h2 tabindex="-1"><%= tag.name %></h2>
+              <a href="<%= url_for(tag.path) %>">查看全部 <%= count %> 篇 →</a>
+            </div>
+            <h3>近期文章</h3>
+            <ul class="tag-explorer-posts">
+              <% recent.forEach(function (post) { %>
+                <li><a href="<%= url_for(post.path) %>"><%= post.title %></a></li>
+              <% }); %>
+            </ul>
+            <% if (related.length) { %>
+              <h3>关联标签</h3>
+              <div class="tag-explorer-related">
+                <% related.forEach(function ([name, shared]) { %>
+                  <button type="button" data-related-tag="<%= tagIndexes.get(name) %>" aria-label="<%= name %>，<%= shared %> 篇共同文章">
+                    <%= name %><span><%= shared %></span>
+                  </button>
+                <% }); %>
+              </div>
+            <% } %>
+          </template>
+        </li>
+      <% }); %>
+    </ul>
+  </section>
 <% } %>

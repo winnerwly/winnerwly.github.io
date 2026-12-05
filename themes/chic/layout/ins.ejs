@@ -4,3 +4,14 @@
 <div class="photo-grid">
   <%- page.content %>
 </div>
+<dialog class="photo-viewer" aria-label="照片大图">
+  <div class="photo-viewer-bar">
+    <p class="photo-position" role="status"></p>
+    <button type="button" class="photo-close" autofocus>关闭</button>
+  </div>
+  <img class="photo-preview" alt="">
+  <div class="photo-viewer-actions">
+    <button type="button" class="photo-prev">← 上一张</button>
+    <button type="button" class="photo-next">下一张 →</button>
+  </div>
+</dialog>

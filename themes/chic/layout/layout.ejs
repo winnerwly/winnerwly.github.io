@@ -6,7 +6,9 @@
 <body>
   <a class="skip-link" href="#content">跳到正文</a>
   <div class="site-frame">
-    <%- partial('_partial/header') %>
+    <div class="site-header-bar">
+      <%- partial('_partial/header') %>
+    </div>
     <div class="site-body">
       <main id="content" class="site-main<%= is_home_first_page() ? ' profile-main' : '' %><%= is_post() ? ' article-main' : '' %>" tabindex="-1">
         <%- body %>

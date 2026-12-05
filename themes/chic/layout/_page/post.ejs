@@ -81,13 +81,23 @@
   <nav class="article-nav" id="article-end" aria-label="相邻文章">
     <% if(post.prev){ %>
       <a class="prev" rel="prev" href="<%- url_for(post.prev.path)%>">
-        <small>上一篇</small>
+        <small>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5m7-7-7 7 7 7"/>
+          </svg>
+          上一篇
+        </small>
         <span><%= post.prev.title %></span>
       </a>
     <% } %>
     <% if(post.next){ %>
       <a class="next" rel="next" href="<%- url_for(post.next.path)%>">
-        <small>下一篇</small>
+        <small>
+          下一篇
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14m-7-7 7 7-7 7"/>
+          </svg>
+        </small>
         <span><%= post.next.title %></span>
       </a>
     <% } %>

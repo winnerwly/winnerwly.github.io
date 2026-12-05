@@ -65,6 +65,126 @@
     });
   }
 
+  const tagSearch = document.getElementById('tag-search');
+  if (tagSearch) {
+    const filter = tagSearch.closest('.tag-filter');
+    const status = filter.querySelector('.tag-filter-status');
+    const clear = filter.querySelector('.tag-filter-clear');
+    const random = filter.querySelector('.tag-random');
+    const explorer = document.getElementById('tag-explorer');
+    const trail = explorer.querySelector('.tag-explorer-trail');
+    const back = explorer.querySelector('.tag-explorer-back');
+    const preview = explorer.querySelector('.tag-explorer-content');
+    const history = [];
+    const tags = [...document.querySelectorAll('#tag-index [data-tag-name]')].map(item => ({
+      item,
+      name: item.dataset.tagName.normalize('NFKC').toLowerCase(),
+      link: item.querySelector('a'),
+      template: item.querySelector('template')
+    }));
+
+    function filterTags() {
+      const query = tagSearch.value.normalize('NFKC').trim().toLowerCase();
+      let matches = 0;
+      tags.forEach(({item, name}) => {
+        const visible = name.includes(query);
+        item.hidden = !visible;
+        if (visible) matches++;
+      });
+      status.textContent = matches ? `显示 ${matches} 个标签` : '没有找到匹配的标签';
+      clear.disabled = tagSearch.value === '';
+      random.disabled = matches === 0;
+    }
+
+    function renderDiscovery() {
+      const current = history[history.length - 1];
+      tags.forEach(tag => tag.link.classList.toggle('is-discovered', tag === current));
+      preview.replaceChildren(current.template.content.cloneNode(true));
+      trail.replaceChildren(...history.slice(-4).map((tag, index, recent) => {
+        const step = document.createElement('li');
+        step.textContent = tag.item.dataset.tagName;
+        if (index === recent.length - 1) step.setAttribute('aria-current', 'step');
+        return step;
+      }));
+      back.hidden = history.length < 2;
+      explorer.hidden = false;
+      preview.querySelector('h2').focus();
+    }
+
+    tagSearch.addEventListener('input', filterTags);
+    tagSearch.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && !event.isComposing) {
+        document.querySelector('#tag-index li:not([hidden]) a')?.focus();
+      }
+    });
+    clear.addEventListener('click', function () {
+      tagSearch.value = '';
+      tagSearch.focus();
+      filterTags();
+    });
+    random.addEventListener('click', function () {
+      const visible = tags.filter(({item}) => !item.hidden);
+      const current = history[history.length - 1];
+      const choices = visible.length > 1 ? visible.filter(tag => tag !== current) : visible;
+      const selection = choices[Math.floor(Math.random() * choices.length)];
+      if (!selection) return;
+      if (selection !== current) history.push(selection);
+      renderDiscovery();
+    });
+    preview.addEventListener('click', function (event) {
+      const related = event.target.closest('[data-related-tag]');
+      if (!related) return;
+      history.push(tags[Number(related.dataset.relatedTag)]);
+      renderDiscovery();
+    });
+    back.addEventListener('click', function () {
+      history.pop();
+      renderDiscovery();
+    });
+    filterTags();
+    filter.hidden = false;
+  }
+
+  const photoViewer = document.querySelector('.photo-viewer');
+  if (photoViewer && typeof photoViewer.showModal === 'function') {
+    const photos = [...document.querySelectorAll('.photo-grid a')].filter(link => link.querySelector('img'));
+    const preview = photoViewer.querySelector('.photo-preview');
+    const position = photoViewer.querySelector('.photo-position');
+    const previous = photoViewer.querySelector('.photo-prev');
+    const next = photoViewer.querySelector('.photo-next');
+    let current = 0;
+    let opener;
+
+    function showPhoto(index) {
+      current = (index + photos.length) % photos.length;
+      preview.src = photos[current].href;
+      preview.alt = photos[current].querySelector('img').alt;
+      position.textContent = `第 ${current + 1} / ${photos.length} 张`;
+    }
+
+    photos.forEach((link, index) => {
+      link.addEventListener('click', function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        opener = link;
+        showPhoto(index);
+        photoViewer.showModal();
+      });
+    });
+    previous.disabled = next.disabled = photos.length < 2;
+    previous.addEventListener('click', () => showPhoto(current - 1));
+    next.addEventListener('click', () => showPhoto(current + 1));
+    photoViewer.querySelector('.photo-close').addEventListener('click', () => photoViewer.close());
+    photoViewer.addEventListener('keydown', function (event) {
+      if (photos.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      showPhoto(current + (event.key === 'ArrowLeft' ? -1 : 1));
+    });
+    photoViewer.addEventListener('close', function () {
+      opener?.focus();
+    });
+  }
+
   const contents = document.getElementById('article-toc');
   if (!contents) return;
 
@@ -83,6 +203,7 @@
     const hasNestedHeadings = Boolean(list.querySelector('ol ol, ul ul'));
 
     function renderContents(expanded) {
+      const headingOffset = parseFloat(getComputedStyle(root).scrollPaddingTop);
       window.tocbot.init({
         tocSelector: '.tocbot-list',
         contentSelector: '.article-content',
@@ -90,8 +211,8 @@
         collapseDepth: expanded ? 6 : 1,
         orderedList: false,
         scrollSmooth: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        scrollSmoothOffset: -24,
-        headingsOffset: 28
+        scrollSmoothOffset: -headingOffset,
+        headingsOffset: headingOffset + 4
       });
       expand.setAttribute('aria-expanded', String(expanded));
       expand.textContent = expanded ? '收起层级' : '展开全部';
