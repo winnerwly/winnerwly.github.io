@@ -90,8 +90,11 @@
     text-align left
 
 @media (min-width: 1180px)
+  .site-main.article-main:has(.article-aside)
+    max-width none
+
   .article-layout:has(> .article-aside)
-    grid-template-columns 0 minmax(0, 1fr)
+    grid-template-columns minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr)
     column-gap 18px
 
     > :not(.article-aside)
@@ -102,8 +105,9 @@
     top calc(var(--header-height) + 24px)
     grid-column 1
     grid-row 1 / span 5
-    justify-self end
+    justify-self start
     width clamp(160px, 16vw, 230px)
+    max-width 100%
     max-height calc(100vh - var(--header-height) - 48px)
     overflow auto
     border-top 0
