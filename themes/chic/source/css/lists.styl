@@ -53,30 +53,89 @@
     padding-block 3px
     font-size 14px
 
+.tag-cloud
+  --tag-lift: #323235
+  --tag-active: #fffaf9
+  --tag-edge: #ff4344
+  --tag-mark: #ff8984
+  --tag-sheen: rgba(255, 104, 84, .13)
+  --tag-shadow: rgba(12, 9, 10, .4)
+  --tag-near: #624a50
+  --tag-near-bg: #2d2b2e
+  position relative
+  isolation isolate
+  margin-top 38px
+
+:root[data-theme='light'] .tag-cloud
+  --tag-lift: #fffafa
+  --tag-active: #211e20
+  --tag-edge: #de1c24
+  --tag-mark: #ba111c
+  --tag-sheen: rgba(255, 77, 69, .11)
+  --tag-shadow: rgba(67, 21, 20, .09)
+  --tag-near: #debfc2
+  --tag-near-bg: #fffbfa
+
+.tag-ripples
+  position absolute
+  top -32px
+  left calc(0px - var(--gutter))
+  width calc(100% + var(--gutter) * 2)
+  height calc(100% + 64px)
+  pointer-events none
+  overflow hidden
+  fill none
+  stroke var(--tag-edge)
+  stroke-width 1.15
+
+  rect
+    opacity 0
+    vector-effect non-scaling-stroke
+    transform-box fill-box
+    transform-origin center
+
 .tag-index
+  position relative
   display flex
   flex-wrap wrap
   align-items center
   gap 10px
+  --tag-size: 18px
+  --tag-padding: 12px
+  --tag-height: 44px
 
   li
+    position relative
     max-width 100%
-    --tag-size: 18px
 
   a
+    position relative
+    isolation isolate
     display flex
     align-items baseline
     gap 8px
-    min-height 44px
-    padding 8px 12px
+    min-height var(--tag-height)
+    padding 0 var(--tag-padding)
     border 1px solid var(--line)
     border-radius var(--radius-lg)
+    background var(--canvas)
     color var(--text)
     font-size var(--tag-size)
     font-weight 600
-    line-height 1.35
+    line-height calc(var(--tag-height) - 2px)
+    touch-action manipulation
+    scroll-margin-block 26px
 
-    &:hover, &:focus-visible
+    &::before
+      content ''
+      position absolute
+      inset 0
+      z-index -1
+      border-radius inherit
+      background radial-gradient(ellipse 75% 124% at var(--light-x, 22%) var(--light-y, 0%), var(--tag-sheen), transparent), linear-gradient(160deg, transparent 58%, rgba(255, 70, 70, .05))
+      opacity 0
+
+    &:active, &:focus-visible
       border-color var(--accent)
       background var(--surface)
 
@@ -89,17 +148,91 @@
     color var(--muted)
     font-size 12px
     font-weight 400
+    line-height 1
     font-variant-numeric tabular-nums
+    transform-origin left center
+
+  .tag-pulse
+    position absolute
+    inset -1px
+    border-radius inherit
+    border 1px solid var(--tag-edge)
+    background rgba(255, 70, 70, .14)
+    mask-image radial-gradient(ellipse at var(--pulse-x, 50%) var(--pulse-y, 50%), #000, transparent)
+    opacity 0
+    pointer-events none
+
+@media (hover: hover)
+  .tag-index a:hover
+    border-color var(--accent)
+    background var(--surface)
 
 @media (prefers-reduced-motion: no-preference)
-  .tag-index a
-    transition background-color 140ms ease, border-color 140ms ease, transform 140ms ease
+  .tag-index
+    a
+      transition background-color 180ms ease, border-color 160ms ease, color 160ms ease, box-shadow 215ms ease, border-radius 180ms ease
 
-  @media (hover: hover)
-    .tag-index a:hover
-      position relative
+      &::before
+        transition opacity 190ms ease
+
+    .tag-count
+      transition color 145ms ease, transform 170ms ease
+
+    .is-near a
+      border-color var(--tag-near)
+      background var(--tag-near-bg)
+
+    .is-releasing
       z-index 1
-      transform scale(1.15)
+
+    .is-active
+      z-index 2
+
+      a
+        color var(--tag-active)
+        background-color var(--tag-lift)
+        border-color transparent
+        border-radius 9px
+        box-shadow inset 0 0 0 .7px var(--tag-edge), 0 0 0 1px rgba(255, 70, 70, .06), 0 3px 9px -2px var(--tag-shadow), 0 0 14px -5px rgba(230, 0, 0, .25)
+
+        &:focus-visible
+          outline-width 1px
+
+        &::before
+          opacity 1
+
+      .tag-count
+        color var(--tag-mark)
+        transform translateY(-1px) scale(.86)
+
+@media (max-width: 795px)
+  .tag-index
+    --tag-size: 16px
+    --tag-padding: 10px
+    --tag-height: 40px
+    gap 9px
+
+    a
+      gap 6px
+      border-radius 10px
+
+@media (max-width: 640px)
+  .tag-cloud
+    margin-top 58px
+
+@media (max-width: 580px)
+  .tag-index
+    --tag-size: 14px
+    --tag-padding: 8px
+    --tag-height: 37px
+    gap 8px
+
+    .tag-count
+      font-size 11px
+
+@media (pointer: coarse)
+  .tag-index
+    --tag-height: 44px
 
 .pagination
   display flex

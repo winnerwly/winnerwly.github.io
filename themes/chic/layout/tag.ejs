@@ -14,6 +14,10 @@
     <p><%= tags.length %> 个标签 · <%= site.posts.length %> 篇文章</p>
   </header>
   <section class="tag-cloud" aria-label="浏览标签">
+    <svg class="tag-ripples" aria-hidden="true" focusable="false">
+      <rect rx="18"></rect>
+      <rect rx="18"></rect>
+    </svg>
     <ul class="tag-index" id="tag-index">
       <% tags.forEach(function (tag) {
         const count = tag.posts.length;
@@ -22,9 +26,11 @@
           <a href="<%= url_for(tag.path) %>">
             <span class="tag-name"><%= tag.name %></span>
             <span class="tag-count" aria-label="<%= count %> 篇文章"><%= count %></span>
+            <span class="tag-pulse" aria-hidden="true"></span>
           </a>
         </li>
       <% }); %>
     </ul>
   </section>
+  <script src="<%- url_for('/js/tag-cloud.js') %>" defer></script>
 <% } %>
