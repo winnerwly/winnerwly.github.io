@@ -50,25 +50,31 @@
     cursor pointer
     font-weight 500
 
-  ol, ul
+  summary svg, .toc-title
+    display none
+
+  ol
     margin 4px 0
     padding-left 13px
     list-style none
 
-  .tocbot-list
+  .toc-list
     font-size 14px
     line-height 1.45
+
+  .toc-link, .toc-title
+    color var(--muted)
+
+    &:hover
+      color var(--text)
+
+    &[aria-current]
+      color var(--accent)
+      font-weight 600
 
   .toc-link
     display block
     padding-block 4px
-    color var(--muted)
-
-    &::before
-      display none
-
-    &:hover, &.is-active-link
-      color var(--text)
 
 .toc-tools
   display flex
@@ -89,29 +95,105 @@
     border 0
     text-align left
 
+@media (prefers-reduced-motion: no-preference)
+  html:has(#article-toc)
+    scroll-behavior smooth
+
+@media (max-width: 1179px)
+  .toc-list.is-compact .toc-child
+    display none
+
 @media (min-width: 1180px)
-  .site-main.article-main:has(.article-aside)
-    max-width none
-
-  .article-layout:has(> .article-aside)
-    grid-template-columns minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr)
-    column-gap 18px
-
-    > :not(.article-aside)
-      grid-column 2
-
   .article-aside
-    position sticky
-    top calc(var(--header-height) + 24px)
-    grid-column 1
-    grid-row 1 / span 5
-    justify-self start
-    width clamp(160px, 16vw, 230px)
-    max-width 100%
-    max-height calc(100vh - var(--header-height) - 48px)
-    overflow auto
+    position fixed
+    top calc(var(--header-height) + 12px)
+    left 12px
+    // 在 720px 居中正文外，留出左边距和 18px 栏间距。
+    width calc((100% - 720px) / 2 - 30px)
+    max-width 356px
+    margin 0
     border-top 0
-    border-right 1px solid var(--line)
+
+    &:has(details:not([open]))
+      width 32px
+
+    details
+      padding 0
+
+    summary
+      display grid
+      place-items center
+      width 32px
+      height 32px
+      border-radius 5px
+      color var(--muted)
+      list-style none
+
+      &::-webkit-details-marker
+        display none
+
+      svg
+        display block
+
+      span
+        position absolute
+        width 1px
+        height 1px
+        overflow hidden
+        clip-path inset(50%)
+
+    details:not([open]) summary svg
+      transform rotate(180deg)
+
+    .toc-tools
+      display none
+
+    .toc-list
+      max-height calc(100vh - var(--header-height) - 64px)
+      overflow-y auto
+      overscroll-behavior contain
+      scrollbar-width thin
+      scrollbar-color transparent transparent
+
+      &:hover, &:focus-within
+        scrollbar-color var(--line) transparent
+
+    ol
+      margin 0
+      padding 0
+
+    .toc-child
+      padding-left 14px
+
+    .toc-title, .toc-link
+      display block
+      padding 4px 8px
+      border-radius 5px
+      line-height 22px
+
+    .toc-title
+      font-size 16px
+      font-weight 600
+
+    .toc > li > .toc-link
+      font-weight 600
+
+    .toc-link
+      white-space nowrap
+      overflow hidden
+      text-overflow ellipsis
+
+    summary:hover, .toc-list a:hover
+      background var(--surface)
+
+    summary:hover
+      color var(--text)
+
+    :focus-visible
+      outline-offset -2px
+
+  :root[data-theme='light'] .article-aside
+    --muted: #5b6472
 
 .post-content
   min-width 0

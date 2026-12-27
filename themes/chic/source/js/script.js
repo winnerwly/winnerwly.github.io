@@ -69,39 +69,85 @@
   if (!contents) return;
 
   const wideArticle = window.matchMedia('(min-width: 1180px)');
+  const list = contents.querySelector('.toc-list');
+  const expand = document.getElementById('toc-expand');
+  const summary = contents.querySelector('summary');
+  const sections = Array.from(list.querySelectorAll('.toc-link'), link => {
+    link.title = link.textContent.trim();
+    return { link, heading: document.getElementById(decodeURIComponent(link.hash.slice(1))) };
+  }).filter(section => section.heading);
+  if (!sections.length) return;
+
+  let currentLink;
+  let frame;
+
+  function revealCurrentLink() {
+    if (!wideArticle.matches || !contents.open || !currentLink) return;
+    const bounds = list.getBoundingClientRect();
+    const item = currentLink.getBoundingClientRect();
+    // 仅移动目录，避免 scrollIntoView 同时改变正文的滚动位置。
+    if (item.top < bounds.top) {
+      list.scrollTop -= bounds.top - item.top + item.height;
+    } else if (item.bottom > bounds.bottom) {
+      list.scrollTop += item.bottom - bounds.bottom + item.height;
+    }
+  }
+
+  function updateCurrentLink() {
+    frame = null;
+    const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) + 4;
+    let active = sections[0];
+    for (const section of sections) {
+      if (section.heading.getBoundingClientRect().top > offset) break;
+      active = section;
+    }
+    // 篇末多个标题可能共用同一滚动位置，优先保留本次锚点指向的章节。
+    if (window.scrollY + window.innerHeight >= root.scrollHeight - 1) {
+      const target = sections.find(section => section.heading.matches(':target'));
+      if (target && target.heading.getBoundingClientRect().top >= offset - 5) {
+        active = target;
+      } else if (window.scrollY > 0) {
+        active = sections[sections.length - 1];
+      }
+    }
+    if (currentLink === active.link) return;
+    if (currentLink) currentLink.removeAttribute('aria-current');
+    currentLink = active.link;
+    currentLink.setAttribute('aria-current', 'location');
+    revealCurrentLink();
+  }
+
+  function scheduleUpdate() {
+    if (!frame) frame = requestAnimationFrame(updateCurrentLink);
+  }
+
+  function updateToggle() {
+    summary.title = contents.open ? '收起目录' : '展开目录';
+    revealCurrentLink();
+  }
+
   function setContentsOpen() {
     contents.open = wideArticle.matches;
+    updateToggle();
   }
-  setContentsOpen();
-  wideArticle.addEventListener('change', setContentsOpen);
 
-  document.addEventListener('DOMContentLoaded', function () {
-    if (!window.tocbot) return;
-
-    const expand = document.getElementById('toc-expand');
-    const list = contents.querySelector('.tocbot-list');
-    const hasNestedHeadings = Boolean(list.querySelector('ol ol, ul ul'));
-
-    function renderContents(expanded) {
-      const headingOffset = parseFloat(getComputedStyle(root).scrollPaddingTop);
-      window.tocbot.init({
-        tocSelector: '.tocbot-list',
-        contentSelector: '.article-content',
-        headingSelector: 'h1, h2, h3, h4, h5, h6',
-        collapseDepth: expanded ? 6 : 1,
-        orderedList: false,
-        scrollSmooth: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        scrollSmoothOffset: -headingOffset,
-        headingsOffset: headingOffset + 4
-      });
+  if (list.querySelector('.toc-child')) {
+    expand.hidden = false;
+    list.classList.add('is-compact');
+    expand.addEventListener('click', function () {
+      const expanded = !list.classList.toggle('is-compact');
       expand.setAttribute('aria-expanded', String(expanded));
       expand.textContent = expanded ? '收起层级' : '展开全部';
-    }
-
-    renderContents(false);
-    expand.hidden = !hasNestedHeadings;
-    expand.addEventListener('click', function () {
-      renderContents(expand.getAttribute('aria-expanded') === 'false');
     });
-  });
+  }
+
+  setContentsOpen();
+  updateCurrentLink();
+  contents.addEventListener('toggle', updateToggle);
+  wideArticle.addEventListener('change', setContentsOpen);
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleUpdate);
+  window.addEventListener('hashchange', scheduleUpdate);
+  new ResizeObserver(scheduleUpdate).observe(document.querySelector('.article-content'));
+  new ResizeObserver(revealCurrentLink).observe(list);
 })();
