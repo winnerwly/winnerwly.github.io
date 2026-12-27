@@ -1,5 +1,6 @@
 # Header
 navname: 前端小站
+logo: /img/mr-w-logo.svg
 
 # navigatior items
 nav:
@@ -12,7 +13,7 @@ nav:
   友链: /friends/
 
 # favicon
-favicon: /img/favicon-tech.svg
+favicon: /img/mr-w-icon.svg
 
 # Profile
 nickname: Mr.w

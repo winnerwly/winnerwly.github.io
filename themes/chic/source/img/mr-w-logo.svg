@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="496" height="160" viewBox="0 0 496 160" role="img" aria-label="Mr.w">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .mr-w-ink { fill: #fff }
+    }
+  </style>
+  <g class="mr-w-ink" fill="#1b1c20">
+    <path d="M50 34 9 70 Q-1 80 9 90 L41 119 55 103 29 80 64 50Z
+      M110 126 151 90 Q161 80 151 70 L119 41 105 57 131 80 96 110Z"/>
+    <path fill="#e60000" d="M95 16 C89 61 91 72 119 80 C87 88 82 99 65 144
+      C71 99 69 88 41 80 C73 72 78 61 95 16Z"/>
+    <g transform="translate(190 35.2) scale(.8)">
+      <path d="M0 112V0H29L63 62 97 0H126V112H99V45L72 94H54L27 45V112Z"/>
+      <path d="M146 112V28H172V43Q181 25 204 27V53Q173 51 173 79V112Z"/>
+      <circle fill="#e60000" cx="216" cy="98" r="15"/>
+      <path d="M233 28H260L275 81 291 28H313L329 81 344 28H371L343 112H317L302 65 287 112H261Z"/>
+    </g>
+  </g>
+</svg>

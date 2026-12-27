@@ -9,7 +9,11 @@
 %>
 <header class="site-header">
   <a class="site-brand" href="<%= url_for('/') %>">
-    <%= theme.navname %>
+    <% if (theme.logo) { %>
+      <img src="<%= url_for(theme.logo) %>" width="93" height="30" alt="<%= theme.nickname %> <%= theme.navname %>">
+    <% } else { %>
+      <%= theme.navname %>
+    <% } %>
   </a>
 
   <nav class="site-navigation" id="site-navigation" aria-label="主导航">
