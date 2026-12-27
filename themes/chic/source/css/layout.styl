@@ -48,8 +48,8 @@
     padding-block 5px
 
   a[aria-current]
-    text-decoration underline
-    text-underline-offset 5px
+    color var(--accent)
+    font-weight 600
 
 .site-controls
   display flex
@@ -169,10 +169,6 @@
   margin-top 17px
   font-size 14px
 
-  a
-    text-decoration underline
-    text-underline-offset 4px
-
 @media (max-width: 780px)
   :root
     --header-height: 56px
@@ -235,15 +231,12 @@
         min-height 48px
         padding 8px 14px
         border-radius var(--radius-lg)
-        color var(--text)
 
         &:hover
           background var(--surface)
 
       a[aria-current]
         background var(--surface)
-        font-weight 600
-        text-decoration none
 
         &::before
           position absolute

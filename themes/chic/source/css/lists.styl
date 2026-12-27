@@ -16,10 +16,6 @@
     font-variant-numeric tabular-nums
     white-space nowrap
 
-  a:hover
-    text-decoration underline
-    text-underline-offset 3px
-
 .archive-year
   margin-bottom 24px
 
@@ -44,6 +40,9 @@
       flex none
       color var(--muted)
       font 400 13px/1.5 var(--sans)
+
+    a:hover span
+      color inherit
 
   ul
     margin-top 8px
@@ -119,7 +118,6 @@
     border 1px solid var(--line)
     border-radius var(--radius-lg)
     background var(--canvas)
-    color var(--text)
     font-size var(--tag-size)
     font-weight 600
     line-height calc(var(--tag-height) - 2px)
@@ -189,11 +187,13 @@
       z-index 2
 
       a
-        color var(--tag-active)
         background-color var(--tag-lift)
         border-color transparent
         border-radius 9px
         box-shadow inset 0 0 0 .7px var(--tag-edge), 0 0 0 1px rgba(255, 70, 70, .06), 0 3px 9px -2px var(--tag-shadow), 0 0 14px -5px rgba(230, 0, 0, .25)
+
+        &:not(:hover)
+          color var(--tag-active)
 
         &:focus-visible
           outline-width 1px
@@ -250,10 +250,9 @@
     padding 2px 6px
     font-size 14px
 
-  a:hover, .current
-    color var(--text)
-    text-decoration underline
-    text-underline-offset 4px
+  .current
+    color var(--accent)
+    font-weight 600
 
 @media (max-width: 480px)
   .post-row
